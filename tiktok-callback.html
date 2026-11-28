@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conectando TikTok…</title>
+<style>body{font:16px system-ui,sans-serif;max-width:560px;margin:60px auto;padding:0 16px;color:#222}code{word-break:break-all;background:#eee;padding:2px 4px}</style>
+</head><body>
+<h1>Conectando TikTok con tu Publicador…</h1>
+<p id="msg">Te llevo de vuelta a la app.</p>
+<script>
+  // Reenvía la respuesta de TikTok (code y state) a la app que corre en tu computadora.
+  var q = location.search;
+  var dest = 'http://localhost:3000/api/auth/tiktok/callback' + q;
+  if (q.indexOf('code=') === -1 && q.indexOf('error') === -1) {
+    document.getElementById('msg').textContent = 'Esta página solo se usa al conectar TikTok desde el Publicador.';
+  } else {
+    document.getElementById('msg').innerHTML = 'Si no vuelve sola, abrí la app del Publicador (que tiene que estar abierta) y en Cuentas → TikTok pegá esta dirección:<br><code></code>';
+    document.querySelector('#msg code').textContent = location.href;
+    location.replace(dest);
+  }
+</script>
+</body></html>
