@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Publicador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="/app.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/logo.png" type="image/png">
+<meta name="color-scheme" content="light dark">
+<style>html{background:#f6f6f3}@media(prefers-color-scheme:dark){html:not([data-theme=light]){background:#131412}}html[data-theme=dark]{background:#131412}</style>
+<script>try{var t=localStorage.getItem('tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <g transform="rotate(-20 20 34)"><rect x="11" y="6" width="18" height="26" rx="3" style="fill:var(--tt)"/></g>
+      <g transform="rotate(20 20 34)"><rect x="11" y="6" width="18" height="26" rx="3" style="fill:var(--yt)"/></g>
+      <rect x="11" y="5" width="18" height="27" rx="3" style="fill:var(--ig);stroke:var(--surface)" stroke-width="1.5"/>
+      <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="20" cy="11.5" r="2"/><path d="M20 13.5V26M16 17h8M14.5 21.5Q15 26 20 26Q25 26 25.5 21.5"/></g>
+    </svg><span>Publicador</span></div>
+  <nav class="tabs" id="tabs">
+    <a href="#calendario">Calendario</a>
+    <a href="#lista">Publicaciones</a>
+    <a href="#biblioteca">Biblioteca</a>
+    <a href="#analiticas">Análisis</a>
+    <a href="#cuentas">Cuentas</a>
+  </nav>
+  <button class="btn ghost" id="btnLogout" hidden>Salir</button>
+  <button class="btn ghost icon" id="btnSync" title="Actualizar ahora" aria-label="Actualizar ahora">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+  </button>
+  <button class="btn ghost icon" id="btnOff" title="Apagar Publicador" aria-label="Apagar Publicador">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>
+  </button>
+  <button class="btn ghost icon" id="btnTema" title="Cambiar modo claro / oscuro" aria-label="Cambiar modo claro u oscuro">
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+  </button>
+  <button class="btn primary" id="btnNueva">+ Nueva publicación</button>
+</header>
+
+<div id="flash" class="flash" hidden></div>
+
+<div id="migBanner" class="migbanner" hidden></div>
+<main>
+  <section class="summary" id="summary"></section>
+
+  <!-- CALENDARIO -->
+  <section data-view="calendario" hidden>
+    <div class="cal-head">
+      <button class="btn ghost" id="calPrev" aria-label="Mes anterior">‹</button>
+      <h2 id="calTitle"></h2>
+      <button class="btn ghost" id="calNext" aria-label="Mes siguiente">›</button>
+      <button class="btn ghost" id="calToday">Hoy</button>
+      <div class="legend">
+        <span><i class="st st-programada"></i>Programada</span>
+        <span><i class="st st-pendiente"></i>Pendiente</span>
+        <span><i class="st st-publicada"></i>Publicada</span>
+        <span><i class="st st-manual"></i>Subir a TikTok</span>
+        <span><i class="st st-error"></i>Error</span>
+      </div>
+    </div>
+    <div class="cal-wrap">
+      <div class="cal" id="cal"></div>
+      <aside class="nodate">
+        <h3>Pendientes sin fecha</h3>
+        <p class="muted small">Lo que Claude te mandó sin día asignado. Tocá una para programarla.</p>
+        <div id="nodateList"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- LISTA -->
+  <section data-view="lista" hidden>
+    <div class="list-tools">
+      <div class="filters" id="filters"></div>
+      <input type="search" id="search" placeholder="Buscar por texto…" aria-label="Buscar publicaciones">
+    </div>
+    <div class="bulkbar" id="bulkbar" hidden>
+      <b id="bulkCount"></b>
+      <select id="bulkAction" aria-label="Qué hacer con las seleccionadas">
+        <option value="shiftDays">Mover fecha (días)</option>
+        <option value="setTime">Cambiar hora</option>
+        <option value="addNet">Agregar red</option>
+        <option value="removeNet">Quitar red</option>
+        <option value="clearDate">Dejar sin fecha</option>
+        <option value="publishNow">Publicar ahora</option>
+        <option value="delete">Borrar</option>
+      </select>
+      <input type="number" id="bulkDays" value="1" step="1" aria-label="Cantidad de días (negativo para adelantar)">
+      <input type="time" id="bulkTime" value="18:00" aria-label="Nueva hora" hidden>
+      <select id="bulkNet" aria-label="Red" hidden><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="youtube">YouTube</option></select>
+      <button class="btn primary" id="bulkApply">Aplicar</button>
+      <button class="btn ghost" id="bulkClear">Quitar selección</button>
+      <span id="bulkConfirm"></span>
+    </div>
+    <div class="table-wrap"><table class="list" id="list"></table></div>
+  </section>
+
+  <!-- ANALÍTICAS -->
+  <section data-view="analiticas" hidden>
+    <div class="an-head">
+      <div class="seg" id="anDays">
+        <button data-d="7">7 días</button><button data-d="30">30 días</button><button data-d="90">90 días</button>
+      </div>
+      <button class="btn ghost" id="btnMetrics">Actualizar métricas</button>
+      <a class="btn ghost" id="btnExcel" href="/api/export.xlsx?days=30" download>⬇ Descargar Excel</a>
+      <span class="muted small" id="anUpdated"></span>
+    </div>
+    <div id="anVerdict" class="verdict"></div>
+    <div class="net-cards" id="anCards"></div>
+    <div class="panel"><h3>Alcance por día de publicación</h3><div id="anLine" class="chart"></div></div>
+    <div class="an-grid">
+      <div class="panel"><h3>Mejores horarios para publicar</h3><p class="muted small">Alcance promedio según la hora en que salió cada publicación.</p><div id="anHours" class="chart"></div></div>
+      <div class="panel"><h3>Mejores días</h3><p class="muted small">Alcance promedio según el día de la semana.</p><div id="anWeek" class="chart"></div></div>
+    </div>
+    <div class="an-grid">
+      <div class="panel"><h3>Alcance promedio por publicación</h3><div id="anBars"></div></div>
+      <div class="panel"><h3>Engagement (interacciones / alcance)</h3><div id="anEng"></div></div>
+    </div>
+    <div class="panel"><h3>Publicaciones con más alcance</h3><div class="table-wrap"><table class="list" id="anTop"></table></div></div>
+  </section>
+
+  <!-- CUENTAS -->
+  <!-- BIBLIOTECA -->
+  <section data-view="biblioteca" hidden>
+    <div class="list-tools">
+      <div class="filters" id="libFilters"></div>
+      <div class="row">
+        <input type="search" id="libSearch" placeholder="Buscar por nombre…" aria-label="Buscar en la biblioteca">
+        <label class="btn primary" for="libFiles">+ Agregar archivos</label>
+        <input type="file" id="libFiles" multiple accept="video/*,image/jpeg,image/png" hidden>
+      </div>
+    </div>
+    <div class="lib-layout">
+    <aside class="lib-side">
+      <h3>Carpetas</h3>
+      <div id="libFolders" class="folder-list"></div>
+      <form id="newFolderForm" class="mini">
+        <input id="newFolderName" placeholder="Nueva carpeta…" maxlength="80" aria-label="Nombre de la carpeta nueva">
+        <button class="btn" type="submit">Crear</button>
+      </form>
+      <p class="small muted">Tip: arrastrá un archivo sobre una carpeta para moverlo.</p>
+    </aside>
+    <div class="lib-main">
+    <div class="folder-head" id="folderHead"></div>
+    <div class="lib-drop" id="libDrop">
+      <b>Arrastrá videos o imágenes acá.</b> Se guardan en su calidad original, sin recomprimir.
+      <span class="small muted">También se importa solo todo lo que guardes en la carpeta <code id="libInbox">biblioteca-entrada</code>.</span>
+      <progress id="libProg" max="100" value="0" hidden></progress>
+    </div>
+    <div class="bulkbar" id="libBar" hidden>
+      <b id="libCount"></b>
+      <button class="btn primary" id="libSchedule">Programar seleccionados</button>
+      <select id="libMoveTo" aria-label="Mover a carpeta"></select>
+      <button class="btn" id="libMove">Mover</button>
+      <button class="btn danger" id="libDelSel">Borrar</button>
+      <button class="btn ghost" id="libClear">Quitar selección</button>
+      <span id="libConfirm"></span>
+    </div>
+    <div class="lib-grid" id="libGrid"></div>
+    </div>
+    </div>
+  </section>
+
+  <section data-view="cuentas" hidden>
+    <div class="acc-grid" id="accounts"></div>
+    <div class="panel" id="cloudPanel"></div>
+    <div class="panel claude">
+      <h3>Conectar con Claude</h3>
+      <p>Con la app abierta, Claude puede programar publicaciones, ver cuáles están pendientes y leer tus análisis. Las instrucciones para conectarlo están en el archivo <code>LEEME.md</code>. Después le podés decir cosas como:</p>
+      <ul class="prompts">
+        <li>"Programá este video para mañana a las 18 en Instagram y TikTok con este texto…"</li>
+        <li>"¿Qué tengo pendiente esta semana?"</li>
+        <li>"¿Qué red me está dando más alcance este mes?"</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL NUEVA -->
+<dialog id="dlgNew">
+  <form id="formNew" method="dialog">
+    <h2>Nueva publicación</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="fFile" accept="video/*,image/jpeg,image/png" required>
+      <span id="dropText">Arrastrá el video acá o tocá para elegirlo</span>
+    </label>
+    <button type="button" class="btn ghost" id="fFromLib">📚 Elegir de la biblioteca</button>
+    <div id="fPreview" class="fpreview" hidden>
+      <span class="small muted">Vista previa de lo que se va a publicar</span>
+      <video id="fPrevVid" controls muted playsinline preload="metadata" hidden></video>
+      <img id="fPrevImg" alt="" hidden>
+    </div>
+    <label for="fCaption">Texto</label>
+    <textarea id="fCaption" rows="5" placeholder="Texto con hashtags…"></textarea>
+    <fieldset class="nets">
+      <legend>Redes</legend>
+      <label><input type="checkbox" name="net" value="instagram" checked> Instagram</label>
+      <label><input type="checkbox" name="net" value="tiktok" checked> TikTok</label>
+      <label><input type="checkbox" name="net" value="youtube" checked> YouTube</label>
+    </fieldset>
+    <section id="igBox" class="ttbox igbox" hidden>
+      <b>Opciones de Instagram</b>
+      <label for="igType">Tipo de reel</label>
+      <select id="igType">
+        <option value="reel">Reel normal</option>
+        <option value="trial">Reel de prueba (solo lo ven quienes no te siguen)</option>
+      </select>
+      <div id="igTrialBox" class="ttdisc" hidden>
+        <label for="igGrad">Compartirlo con tus seguidores</label>
+        <select id="igGrad">
+          <option value="SS_PERFORMANCE">Automáticamente, si funciona bien</option>
+          <option value="MANUAL">Lo decido yo después, desde Instagram</option>
+        </select>
+      </div>
+      <label class="check" id="igFeedRow"><input type="checkbox" id="igFeed" checked> Mostrar también en la grilla del perfil</label>
+      <label for="igCover">Portada (cuadro del video)</label>
+      <div class="cover">
+        <video id="igCoverVid" muted playsinline preload="metadata"></video>
+        <div class="grow"><input type="range" id="igCover" min="0" max="0" step="0.1" value="0" disabled><span id="igCoverTxt" class="small muted">Elegí un video para ver los cuadros.</span></div>
+      </div>
+      <label for="igLoc">Ubicación <span class="muted">(opcional: número de ID de un lugar de Facebook)</span></label>
+      <input id="igLoc" inputmode="numeric" placeholder="Ej: 123456789012345">
+      <label class="check"><input type="checkbox" id="igSaveDef"> Guardar como predeterminado (también para lo que mande Claude)</label>
+    </section>
+    <section id="ttBox" class="ttbox" hidden>
+      <div class="tthead">
+        <img id="ttAvatar" alt="" hidden>
+        <div><div class="small muted">Publicar en TikTok como</div><b id="ttName">…</b></div>
+      </div>
+      <p id="ttInfo" class="small muted"></p>
+      <p id="ttTitleInfo" class="small muted"></p>
+      <label for="ttPrivacy">¿Quién puede ver este video?</label>
+      <select id="ttPrivacy"><option value="" selected disabled>Elegí una opción</option></select>
+      <fieldset class="nets">
+        <legend>Permitir que los usuarios:</legend>
+        <label><input type="checkbox" id="ttComment"> Comenten</label>
+        <label><input type="checkbox" id="ttDuet"> Hagan dúo</label>
+        <label><input type="checkbox" id="ttStitch"> Hagan stitch</label>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="ttDisclose"> Divulgar el contenido del video</label>
+      <div id="ttDiscloseBox" class="ttdisc" hidden>
+        <p class="small muted">Activalo si este video promociona productos, servicios o marcas a cambio de algo de valor. Puede promocionarte a vos, a un tercero o a ambos.</p>
+        <label class="check"><input type="checkbox" id="ttYourBrand"> <span><b>Tu marca</b><br><span class="small muted">Estás promocionando tu propio negocio.</span></span></label>
+        <label class="check"><input type="checkbox" id="ttBranded"> <span><b>Contenido de marca</b><br><span class="small muted">Estás promocionando a otra marca o a un tercero.</span></span></label>
+        <p id="ttDiscMsg" class="small"></p>
+      </div>
+      <p class="small" id="ttConsent"></p>
+    </section>
+    <label for="fCover">Portada en imagen para YouTube <span class="muted">(opcional, de la biblioteca)</span></label>
+    <select id="fCover"><option value="">Sin portada en imagen</option></select>
+    <label for="fYt">Título para YouTube <span class="muted">(opcional)</span></label>
+    <input id="fYt" maxlength="100" placeholder="Si lo dejás vacío uso la primera línea del texto">
+    <div class="row">
+      <div class="grow"><label for="fDate">Fecha y hora</label><input type="datetime-local" id="fDate"></div>
+      <label class="check"><input type="checkbox" id="fNoDate"> Dejar pendiente (sin fecha)</label>
+    </div>
+    <progress id="fProg" max="100" value="0" hidden></progress>
+    <p class="err" id="fErr" hidden></p>
+    <div class="actions">
+      <span id="fHint" class="small hint"></span>
+      <button type="button" class="btn ghost" id="fCancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="fSubmit">Programar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ELEGIR DE LA BIBLIOTECA -->
+<dialog id="dlgPick" class="wide"><div class="pickbox">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2>Elegí un video</h2><button class="btn ghost" id="pickClose" aria-label="Cerrar">✕</button></div>
+  <div class="lib-grid small-grid" id="pickGrid"></div>
+</div></dialog>
+
+<!-- PROGRAMAR VARIOS -->
+<dialog id="dlgSched"><form id="formSched" method="dialog">
+  <h2>Programar <span id="schedN"></span></h2>
+  <p class="small muted">Se programan en el orden en que los seleccionaste, uno cada tantos días a la misma hora.</p>
+  <fieldset class="nets"><legend>Redes</legend>
+    <label><input type="checkbox" name="sNet" value="instagram" checked> Instagram</label>
+    <label><input type="checkbox" name="sNet" value="tiktok"> TikTok</label>
+    <label><input type="checkbox" name="sNet" value="youtube"> YouTube</label>
+  </fieldset>
+  <label for="sCaption">Texto para todos <span class="muted">(después podés editar cada una)</span></label>
+  <textarea id="sCaption" rows="4"></textarea>
+  <div class="row">
+    <div class="grow"><label for="sStart">Primera publicación</label><input type="datetime-local" id="sStart"></div>
+    <div><label for="sEvery">Cada cuántos días</label><input type="number" id="sEvery" min="0" step="1" value="1" style="width:110px"></div>
+  </div>
+  <label class="check"><input type="checkbox" id="sTrial"> Instagram: como reel de prueba</label>
+  <section id="sTtBox" class="ttbox" hidden>
+    <div class="small muted">Publicar en TikTok como <b id="sTtName">…</b></div>
+    <label for="sTtPrivacy">TikTok: ¿quién puede ver estos videos?</label>
+    <select id="sTtPrivacy"><option value="" selected disabled>Elegí una opción</option></select>
+    <fieldset class="nets"><legend>Permitir que los usuarios:</legend>
+      <label><input type="checkbox" id="sTtComment"> Comenten</label>
+      <label><input type="checkbox" id="sTtDuet"> Hagan dúo</label>
+      <label><input type="checkbox" id="sTtStitch"> Hagan stitch</label>
+    </fieldset>
+    <label for="sTtDisc">Divulgación de contenido comercial</label>
+    <select id="sTtDisc">
+      <option value="no">No es contenido comercial</option>
+      <option value="yb">Tu marca (se etiqueta "Contenido promocional")</option>
+      <option value="bc">Contenido de marca de un tercero (se etiqueta "Colaboración pagada")</option>
+      <option value="both">Ambos</option>
+    </select>
+    <p class="small" id="sTtConsent"></p>
+  </section>
+  <label for="sCover">Portada en imagen para YouTube</label>
+  <select id="sCover"><option value="">Sin portada en imagen</option></select>
+  <p class="err" id="sErr" hidden></p>
+  <div class="actions"><button type="button" class="btn ghost" id="sCancel">Cancelar</button><button type="submit" class="btn primary" id="sSubmit">Programar</button></div>
+</form></dialog>
+
+<!-- APAGAR -->
+<dialog id="dlgOff"><div class="offbox">
+  <h2>¿Apagar Publicador?</h2>
+  <p>Si cerrás solo esta ventana, la app sigue funcionando en segundo plano y publica a horario.</p>
+  <p>Si la apagás, <b>las publicaciones programadas no van a salir</b> hasta que la vuelvas a abrir desde el ícono del escritorio.</p>
+  <p class="err" id="offErr" hidden></p>
+  <div class="actions"><button class="btn ghost" id="offNo">Cancelar</button><button class="btn danger" id="offYes">Apagar</button></div>
+</div></dialog>
+<div id="offScreen" class="offscreen" hidden><div><svg class="logo big" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-20 20 34)"><rect x="11" y="6" width="18" height="26" rx="3" style="fill:var(--tt)"/></g><g transform="rotate(20 20 34)"><rect x="11" y="6" width="18" height="26" rx="3" style="fill:var(--yt)"/></g><rect x="11" y="5" width="18" height="27" rx="3" style="fill:var(--ig)"/><g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="20" cy="11.5" r="2"/><path d="M20 13.5V26M16 17h8M14.5 21.5Q15 26 20 26Q25 26 25.5 21.5"/></g></svg>
+  <h2>Publicador está apagado</h2><p class="muted">Para volver a usarlo, abrilo desde el ícono del escritorio. Ya podés cerrar esta ventana.</p></div></div>
+
+<!-- DETALLE -->
+<dialog id="dlgPost"><div id="postBody"></div></dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>
