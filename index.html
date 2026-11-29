@@ -1,9 +1,59 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Publicador TistCards</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;color:#222}</style>
-</head><body>
-<h1>Publicador TistCards</h1>
-<p>Herramienta personal para programar los videos de <a href="https://www.instagram.com/tistcards_tcg/">@tistcards_tcg</a> en TikTok, Instagram y YouTube.</p>
-<p><a href="terminos.html">Términos de servicio</a> · <a href="privacidad.html">Política de privacidad</a></p>
-</body></html>
+<meta name="description" content="Publicador TistCards: herramienta para programar los videos de TistCards en TikTok, Instagram y YouTube.">
+<link rel="icon" href="logo.png">
+<style>
+  :root { --bg: #f6f6f3; --fg: #1b1c1a; --muted: #5f615a; --line: #e0e0d8; --card: #fff; --accent: #2a5bd7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, "Segoe UI", sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 16px 56px; }
+  header { display: flex; gap: 14px; align-items: center; }
+  header img { width: 64px; height: 64px; }
+  h1 { margin: 0; font-size: 2rem; }
+  h2 { margin: 32px 0 8px; font-size: 1.3rem; }
+  .lead { font-size: 1.1rem; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 1rem; }
+  ol li, ul li { margin: 4px 0; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
+  a { color: var(--accent); }
+  .en { color: var(--muted); font-size: .95rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="logo.png" alt="Logo de Publicador"><div><h1>Publicador TistCards</h1><div class="lead">Programá y publicá los videos de TistCards en TikTok, Instagram y YouTube desde un solo lugar.</div></div></header>
+
+  <p class="en">Publicador TistCards is a scheduling tool for the TistCards trading-card store. The account owner uploads their own videos, writes the caption, chooses the TikTok privacy and interaction settings for each post, and schedules when it is published to their own TikTok, Instagram and YouTube accounts.</p>
+
+  <h2>Qué hace</h2>
+  <div class="grid">
+    <div class="card"><h3>📅 Calendario</h3>Muestra qué publicaciones están programadas, cuáles están pendientes y cuáles ya salieron.</div>
+    <div class="card"><h3>🎬 Biblioteca</h3>Guarda los videos y portadas en su calidad original, ordenados por carpetas.</div>
+    <div class="card"><h3>🚀 Publicación</h3>A la hora elegida, sube el video a la cuenta del propio usuario con el texto que escribió.</div>
+    <div class="card"><h3>📊 Análisis</h3>Muestra vistas, me gusta, comentarios y compartidos de las publicaciones propias.</div>
+  </div>
+
+  <h2>Cómo funciona con TikTok</h2>
+  <ol>
+    <li>El usuario conecta su cuenta de TikTok con <b>Iniciar sesión con TikTok</b> (Login Kit) y autoriza los permisos.</li>
+    <li>Antes de cada publicación, la app muestra la cuenta de destino (nombre y foto), una vista previa del video y el texto, que el usuario puede editar.</li>
+    <li>El usuario elige quién puede ver el video (sin opción predeterminada), si se permiten comentarios, dúos y stitch, y si el contenido es comercial (Tu marca / Contenido de marca).</li>
+    <li>Al confirmar, acepta la Confirmación de uso de música de TikTok (y la Política de contenido de marca, si corresponde).</li>
+    <li>A la hora programada, la app sube el video a TikTok (Content Posting API) y muestra el estado de la publicación.</li>
+    <li>Las estadísticas de los videos propios se muestran en el panel de análisis.</li>
+  </ol>
+  <p>Permisos que usa: <code>user.info.basic</code>, <code>video.upload</code>, <code>video.publish</code>, <code>video.list</code>. No se accede a datos de otros usuarios.</p>
+
+  <footer>
+    <a href="terminos.html">Términos de servicio</a> · <a href="privacidad.html">Política de privacidad</a><br>
+    Contacto: Instagram <a href="https://www.instagram.com/tistcards_tcg/">@tistcards_tcg</a> · TistCards, Buenos Aires, Argentina.
+  </footer>
+</div>
+</body>
+</html>
